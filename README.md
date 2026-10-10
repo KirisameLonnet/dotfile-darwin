@@ -25,7 +25,23 @@ sudo darwin-rebuild check --flake .
 sudo darwin-rebuild switch --flake .
 ```
 
-Ait 由 `modules/home-manager/ait.nix` 管理：每次 activation、登录和每日检查 [ait-app/ait nightly](https://github.com/ait-app/ait/releases/tag/nightly)，校验 GitHub 资产 SHA-256、发布文件 `SHA256SUMS` 和应用代码签名后安装到 `~/Applications/Ait.app`。只按资产 ID 和摘要识别新构建，不解析或比较版本号；版本号不变、回退或格式变化都不影响更新。nightly 的 macOS 包为 ad-hoc 签名、未经公证。运行中暂缓替换；手动检查用 `~/.local/bin/ait-update`，日志位于 `~/Library/Logs/ait-update{,.error}.log`。这是运行时滚动安装，应用版本不受 `flake.lock` 锁定，也不随 Nix generation 回滚。
+Ait 由 `packages/ait.nix` 打包为 `.#ait`，上游是 [ait-app/ait nightly](https://github.com/ait-app/ait/releases/tag/nightly)。`ait-nightly` 输入将发布元数据锁入 `flake.lock`，按平台选择 ZIP，并用 GitHub 资产 SHA-256 校验下载；构建时保留并验证应用代码签名。只使用资产 ID 和摘要识别构建，不解析或比较应用版本号。nightly 的 macOS 包为 ad-hoc 签名、未经公证。
+
+Ait 安装到默认用户 Nix profile（`~/.nix-profile`），`modules/home-manager/ait.nix` 只管理 `~/Applications/Ait.app` 到该 profile 的链接。以下命令在仓库根目录执行。首次安装：
+
+```bash
+nix flake update ait-nightly
+nix profile add .#ait
+```
+
+之后**只更新 Ait**（退出应用后执行，完成后重新打开）：
+
+```bash
+nix flake update ait-nightly
+nix profile upgrade ait
+```
+
+这两条命令只更新 `ait-nightly` 输入和默认 profile 中的 Ait，不执行整机 activation，也不触发 Homebrew/npm 更新。回滚使用 `nix profile rollback`，会回滚默认 profile 的整个上一代（包括其中其他软件包的变更）。2026-10-10 已将 Ait 从独立 profile 迁入默认 profile，并切换应用链接。原有 Python 更新器和每日 launchd 更新任务已移除。
 
 其余命令（build / fmt / develop 等）见[附录 A](#附录-a命令速查)。
 
@@ -109,12 +125,12 @@ PATH 顺序保证 **Nix 优先于 Homebrew**；新装包默认走 Nix，除非�
 3. **Neovim 禁用 Mason**（`editor/nvim.nix`）—— LSP / formatter 全部由 Nix 提供（nil、vtsls、pyright、ruff、rust-analyzer…），Mason 的 `ensure_installed` 清空。Mason 下载的二进制在 Nix 环境下不可靠，且会产生双头管理。
 4. **kitty 关闭配置热重载**（`auto_reload_config = -1`）—— 配置监视器会顺着 home-manager 符号链接进入 `/nix/store/.links/`，打开 6 万+ 文件描述符。
 5. **maxfiles 提到 524288**（两个 launchd daemon）—— 默认 122880 在 Nix 重度场景（kitty + zsh + store watcher）下会耗尽。
-6. **zsh 里显式规整 PATH** —— 把 `~/.nix-profile/bin` 移出、把 `/etc/profiles/per-user/...` 提前，防止历史遗留的 standalone home-manager 链接抢占优先级。
+6. **zsh 里显式规整 PATH** —— 把 `~/.nix-profile/bin` 移出、把 `/etc/profiles/per-user/...` 提前，优先使用 nix-darwin 管理的软件包。2026-10-10 已清理旧 standalone Home Manager profile 及其链接；`~/.nix-profile` 恢复指向 `~/.local/state/nix/profiles/profile`，供不带 `--profile` 的 `nix profile` 命令使用。Ait 已安装到该默认 profile，应用通过 `~/Applications/Ait.app` 打开。
 7. **vesktop 用 cask 而不是 Nix** —— macOS 的权限（TCC）绑定应用路径，Nix store 路径每次更新都变，会反复丢权限。
 8. **Homebrew 强制 `require_sha` + 关闭遥测**；`autoUpdate = true` 是刻意的——保持 brew 客户端与其线上 API 兼容。
 9. **Stage Manager、mru-spaces 关闭** —— 与 yabai 的空间管理冲突。
 10. **npm 全局包装进 `~/.local/share/npm`** —— 用户可写前缀，Codex CLI 使用 npm 的 `latest` 标签；activation 脚本顺带修复 `@openai/codex` 平台包缺 `package.json` 和签名的问题。Codex 桌面应用由 `homebrew.nix` 的 `codex-app` cask 更新；本仓库的模型和推理强度在 `.codex/config.toml` 中设置。
-11. **`flake.nix` 里没有 overlay，以后也不要加在那儿** —— 曾经有三个 `overrideAttrs`（`unity-test` 关测试、`vscode` 补 ripgrep 路径、`claude-code` 抢跑版本），到 2026-09-11 全部核对为**死代码**：上游早就修好了，三个 override 生成的 derivation 与 stock nixpkgs 逐字节相同，已删除。教训有两条，重要性高于这三个包本身：
+11. **包级别改写的实现放在模块层** —— 曾经有三个 `overrideAttrs`（`unity-test` 关测试、`vscode` 补 ripgrep 路径、`claude-code` 抢跑版本），到 2026-09-11 全部核对为**死代码**：上游早就修好了，三个 override 生成的 derivation 与 stock nixpkgs 逐字节相同，已删除。教训有两条，重要性高于这三个包本身：
     - **overlay 会静默腐烂**。`builtins.replaceStrings` 找不到目标时不报错、只是原样返回；`overrideAttrs` 覆盖一个上游已经修好的属性同样悄无声息。`claude-code` 那条更糟——它把版本钉死在 `2.1.220`，nixpkgs 一旦走到 2.2.x，这个"为了抢新版"写的 override 就反过来变成降级锁，而且不会有任何提示。**每次 `nix flake update` 之后要主动验证 overlay 是否还有必要**，方法是比对 drvPath：
 
       ```bash
@@ -122,7 +138,7 @@ PATH 顺序保证 **Nix 优先于 Homebrew**；新装包默认走 Nix，除非�
       # 与不带 overlay 的 stock nixpkgs 对比，相同即说明这条 override 已经是死代码
       ```
 
-    - **真要加 overlay，加在模块层**（`modules/darwin/` 里的 `nixpkgs.overlays`），不要塞回 `flake.nix`。`nixpkgs.overlays` 本来就是模块选项；`flake.nix` 的职责只有"声明 inputs + 接线"，一旦开始在里面写包的构建细节，层级就塌了——这也是 `packages/`（自定义打包）和 `modules/`（配置）分开的同一条理由。
+    - **overlay 的实现放在模块层，flake 只负责接线**。当前 `modules/darwin/documentation-overlay.nix` 将 Home Manager 手册中残留的 nixpkgs store 路径声明替换为锁定 revision 的 GitHub 链接，解决 `options.json` 丢失字符串上下文的警告，并保留手册。由 `flake.nix` 的唯一一次 `import nixpkgs` 加载；不要再通过 `nixpkgs.overlays` 触发第二份包集。ashpipe 的局部 `overrideAttrs` 则在 `packages.nix` 中将 `src = ./.` 换成已锁定 input 的 `outPath`，避免重复复制源码。
 12. **`nixpkgs.pkgs` 而不是 `nixpkgs.config` + `nixpkgs.overlays`**（`flake.nix`）—— 后者会让 nix-darwin 自己再 `import nixpkgs` 一次，加上 `let` 里给 formatter/devShell 用的那份，整个 nixpkgs 被求值两遍。改成把已经实例化好的 `pkgs` 传进去，全仓库只剩一份，home-manager 再靠 `useGlobalPkgs` 复用。注意：设了 `nixpkgs.pkgs` 之后 `nixpkgs.config` 会被忽略，`allowUnfree` 要写在 `import nixpkgs` 那里。
 13. **Docker：Nix 只管"服务跑不跑"，colima 自己管"VM 长什么样"**（`home-manager/development.nix`）—— 刻意的半托管。
     - **没有 Docker Desktop**。daemon 跑在 `colima` 拉起的 Linux 虚拟机里，Nix 装的是 `colima` + `docker-client`（纯客户端）+ compose/buildx；
@@ -300,7 +316,7 @@ Flake 输入：`nixpkgs`（unstable）、`nix-darwin`、`home-manager`、[`ashpi
 - **Shell**：zsh（vi 模式、自动建议、语法高亮）+ Starship 双行提示符 + direnv/nix-direnv + fzf（fd 后端、bat/tree 预览）
 - **编辑器**：Neovim = [LazyVim](https://www.lazyvim.org/) + extras（TypeScript / Python / Nix / JSON / Rust），Catppuccin 透明背景，leader 为 `Space`；另有 VS Code（cask，见 §4.14）、vim
 - **语言**：Rust（自制工具链 + rust-analyzer）、Go、Node.js 22（+ pnpm，全局目录 `~/.local/share/pnpm`）、Python 3（+ uv）；嵌入式：arduino-cli、avrdude、picocom、clangd
-- **AI CLI**：claude-code、github-copilot-cli、codex（npm）、gemini（npx 别名）
+- **AI CLI**：claude-code、github-copilot-cli、opencode、codex（npm）、gemini（npx 别名）
 - **容器**：colima（Linux VM，launchd agent 自启）+ docker CLI / compose / buildx / lazydocker；无 Docker Desktop，VM 规格与运行时状态不受 Nix 管理（§4.13）
 - **Kubernetes**：kubectl / helm / k9s / kubectx；`KUBECONFIG` 串联 lab 集群与 somark-baremetal，后者经常驻 SOCKS5 隧道访问（§4.15）
 - **系统工具**：htop/btop、fastfetch、gnupg、mas、m-cli、nix-tree、nix-output-monitor、WWAN Manager（自定义打包，QDC507 拨号 GUI）

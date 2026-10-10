@@ -1,25 +1,8 @@
-{ config, pkgs, lib, ... }:
-let
-  updater = pkgs.writeShellScript "ait-update" ''
-    exec ${pkgs.python3}/bin/python3 ${../../scripts/ait-update.py} "$@"
-  '';
-in
+{ config, ... }:
 {
-  # Resolve the rolling ait-app/ait nightly at runtime and verify its
-  # checksum: its release assets change without changing the nightly tag.
-  home.file.".local/bin/ait-update".source = updater;
-  home.activation.updateAit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run ${updater}
-  '';
-  launchd.agents.ait-update = {
-    enable = true;
-    config = {
-      ProgramArguments = [ "${updater}" ];
-      RunAtLoad = true;
-      StartInterval = 86400;
-      ProcessType = "Background";
-      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/ait-update.log";
-      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/ait-update.error.log";
-    };
-  };
+  # The default Nix profile allows Ait upgrades without running system or
+  # Home Manager activation (including Homebrew/npm updates).
+  # Install .#ait with `nix profile add .#ait`; Nix owns the app and generations.
+  home.file."Applications/Ait.app".source = config.lib.file.mkOutOfStoreSymlink
+    "${config.home.homeDirectory}/.nix-profile/Applications/Ait.app";
 }

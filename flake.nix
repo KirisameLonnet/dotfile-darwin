@@ -15,11 +15,17 @@
       url = "github:KirisameLonnet/ashpipe";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Lock release metadata, so updating only this input discovers the current
+    # nightly asset and its checksum without parsing the application's version.
+    ait-nightly = {
+      url = "file+https://api.github.com/repos/ait-app/ait/releases/tags/nightly";
+      flake = false;
+    };
   };
 
-  # 这个文件只做两件事：声明 inputs，把它们接到 darwinSystem 上。
-  # 具体配置一律在 modules/ 里，包级别的改写（overlay）也归模块层——
-  # nixpkgs.overlays 本来就是模块选项，理由见 README §4.11。
+  # 声明 inputs，将它们接到 darwinSystem 和可单独安装的软件包上。
+  # 具体配置与包级别改写（overlay）的实现放在 modules/ 里；
+  # 这里将 overlay 接到唯一一次 nixpkgs 实例化上，理由见 README §4.11–12。
   outputs =
     inputs@{
       self,
@@ -39,9 +45,19 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
+        overlays = [
+          (import ./modules/darwin/documentation-overlay.nix {
+            nixpkgsSource = nixpkgs.outPath;
+            nixpkgsRevision = nixpkgs.rev;
+          })
+        ];
       };
     in
     {
+      packages.${system}.ait = pkgs.callPackage ./packages/ait.nix {
+        release = builtins.fromJSON (builtins.readFile inputs.ait-nightly.outPath);
+      };
+
       darwinConfigurations.${hostName} = nix-darwin.lib.darwinSystem {
         modules = [
           # 系统层

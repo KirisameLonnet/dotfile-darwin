@@ -7,6 +7,7 @@
     nodejs_22              # Node.js v22 LTS
     github-copilot-cli     # Copilot Agent for @workspace support
     claude-code            # Anthropic Claude Code CLI
+    opencode               # OpenCode AI coding agent
     
     # Python AI/ML ecosystem
     python3

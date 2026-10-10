@@ -167,7 +167,7 @@
       # macOS specific settings
       export BROWSER="open"
 
-      # Normalize PATH to the nix-darwin per-user profile and avoid stale standalone Home Manager links taking priority.
+      # Keep nix-darwin's managed packages first; the default imperative Nix profile is separate.
       path=(''${path:#$HOME/.nix-profile/bin})
       path=(/etc/profiles/per-user/lonnetkirisame/bin $HOME/.local/bin $HOME/.local/share/npm/bin $HOME/.local/share/pnpm /opt/homebrew/bin $path)
       export PATH
