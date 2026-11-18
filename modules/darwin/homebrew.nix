@@ -26,10 +26,8 @@
       autoUpdate = true; # Keep manual Homebrew commands on the current client and API versions
     };
 
-    # Essential taps - FelixKratz ecosystem + core tools
-    taps = [
-      "farion1231/ccswitch" # CC Switch GUI app
-    ];
+    # CC Switch is now available from the official homebrew/cask catalog.
+    taps = [ ];
 
     # CLI tools following FelixKratz's setup (macOS-specific or enhanced versions)
     brews = [
@@ -93,7 +91,10 @@
 
       # Media & Productivity (optional)
       "flutter" # Flutter SDK for cross-platform development
-      "cc-switch" # CC Switch GUI app for AI coding CLI provider management
+      {
+        name = "cc-switch"; # AI coding CLI provider management
+        greedy = true; # Include this auto-updating app in rebuild upgrades
+      }
       {
         name = "apifox"; # API documentation, debugging and testing client
         greedy = true; # Upgrade despite Homebrew auto_updates flag

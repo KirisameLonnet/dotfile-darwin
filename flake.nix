@@ -16,9 +16,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Lock release metadata, so updating only this input discovers the current
-    # nightly asset and its checksum without parsing the application's version.
-    ait-nightly = {
-      url = "file+https://api.github.com/repos/ait-app/ait/releases/tags/nightly";
+    # stable asset and its checksum without parsing the application's version.
+    ait-release = {
+      url = "file+https://api.github.com/repos/ait-app/ait/releases/latest";
+      flake = false;
+    };
+    # Same pattern as ait-release, but for Google Antigravity CLI (agy):
+    # the rolling manifest pins version, download URL and SHA-512.
+    agy-release = {
+      url = "file+https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json";
       flake = false;
     };
   };
@@ -54,8 +60,13 @@
       };
     in
     {
-      packages.${system}.ait = pkgs.callPackage ./packages/ait.nix {
-        release = builtins.fromJSON (builtins.readFile inputs.ait-nightly.outPath);
+      packages.${system} = {
+        ait = pkgs.callPackage ./packages/ait.nix {
+          release = builtins.fromJSON (builtins.readFile inputs.ait-release.outPath);
+        };
+        agy = pkgs.callPackage ./packages/agy.nix {
+          manifest = builtins.fromJSON (builtins.readFile inputs.agy-release.outPath);
+        };
       };
 
       darwinConfigurations.${hostName} = nix-darwin.lib.darwinSystem {

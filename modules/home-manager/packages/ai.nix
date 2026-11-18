@@ -1,5 +1,5 @@
 # AI/ML Tools Package Configuration
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -8,6 +8,10 @@
     github-copilot-cli     # Copilot Agent for @workspace support
     claude-code            # Anthropic Claude Code CLI
     opencode               # OpenCode AI coding agent
+    omp                    # Oh My Pi AI coding agent
+    (pkgs.callPackage ../../../packages/agy.nix {
+      manifest = builtins.fromJSON (builtins.readFile inputs.agy-release.outPath);
+    }) # Google Antigravity CLI (agy), 自建打包: 上游仅滚动 manifest 分发
     
     # Python AI/ML ecosystem
     python3

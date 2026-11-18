@@ -42,6 +42,10 @@
 
       # Gemini CLI Configuration
       # API key should be set in ~/.gemini/.env file
+
+      # Google Antigravity CLI (agy) 由 Nix 管理并装在只读 store;官方文档的
+      # 开关,禁止其后台自更新器尝试改写二进制(会失败并留下锁文件残留)。
+      AGY_CLI_DISABLE_AUTO_UPDATE = "true";
     };
 
     shellAliases = {

@@ -25,23 +25,39 @@ sudo darwin-rebuild check --flake .
 sudo darwin-rebuild switch --flake .
 ```
 
-Ait 由 `packages/ait.nix` 打包为 `.#ait`，上游是 [ait-app/ait nightly](https://github.com/ait-app/ait/releases/tag/nightly)。`ait-nightly` 输入将发布元数据锁入 `flake.lock`，按平台选择 ZIP，并用 GitHub 资产 SHA-256 校验下载；构建时保留并验证应用代码签名。只使用资产 ID 和摘要识别构建，不解析或比较应用版本号。nightly 的 macOS 包为 ad-hoc 签名、未经公证。
+Ait 由 `packages/ait.nix` 打包为 `.#ait`，上游是 [ait-app/ait 最新正式版](https://github.com/ait-app/ait/releases/latest)。`ait-release` 输入将发布元数据锁入 `flake.lock`，按平台选择 ZIP，并用 GitHub 资产 SHA-256 校验下载；构建时保留并验证应用代码签名。只使用资产 ID 和摘要识别构建，不解析或比较应用版本号。2026-11-06 因上游 `nightly` release 已不可用（HTTP 404），改用 `/releases/latest`，并移除旧 `ait-nightly` 输入；已实际更新锁文件、构建 `v0.1.29` 并通过 `codesign --verify --deep --strict`，应用签名 Team ID 为 `SVS7GV79T9`。
 
 Ait 安装到默认用户 Nix profile（`~/.nix-profile`），`modules/home-manager/ait.nix` 只管理 `~/Applications/Ait.app` 到该 profile 的链接。以下命令在仓库根目录执行。首次安装：
 
 ```bash
-nix flake update ait-nightly
+nix flake update ait-release
 nix profile add .#ait
 ```
 
 之后**只更新 Ait**（退出应用后执行，完成后重新打开）：
 
 ```bash
-nix flake update ait-nightly
+nix flake update ait-release
 nix profile upgrade ait
 ```
 
-这两条命令只更新 `ait-nightly` 输入和默认 profile 中的 Ait，不执行整机 activation，也不触发 Homebrew/npm 更新。回滚使用 `nix profile rollback`，会回滚默认 profile 的整个上一代（包括其中其他软件包的变更）。2026-10-10 已将 Ait 从独立 profile 迁入默认 profile，并切换应用链接。原有 Python 更新器和每日 launchd 更新任务已移除。
+这两条命令只更新 `ait-release` 输入和默认 profile 中的 Ait，不执行整机 activation，也不触发 Homebrew/npm 更新。必须先更新锁文件，再升级 profile；单独执行 `nix profile upgrade ait` 仍使用当前锁定的发布。回滚使用 `nix profile rollback`，会回滚默认 profile 的整个上一代（包括其中其他软件包的变更）。2026-10-10 已将 Ait 从独立 profile 迁入默认 profile，并切换应用链接。原有 Python 更新器和每日 launchd 更新任务已移除。
+
+若升级后应用能打开，但 Launchpad 搜不到，重新登记应用并刷新 Dock 即可；不需要重装或重置 Launchpad 布局：
+
+```bash
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+  -f "$HOME/Applications/Ait.app"
+killall Dock
+```
+
+直接打开应用：`open ~/Applications/Ait.app`。2026-10-29 已实际验证上述登记和刷新后，Launchpad 搜索 `ait` 恢复显示。
+
+### agy（Google Antigravity CLI）
+
+`agy` 由 `packages/agy.nix` 打包，经 `packages/ai.nix` 装进 home-manager（`darwin-rebuild switch` 后 per-user profile 即有 `bin/agy`）。上游只通过[滚动 manifest](https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json) 分发（版本 + 下载 URL + SHA-512），没有 npm 包、Homebrew formula，也不在 nixpkgs（brew 的 `antigravity` cask 只含 Antigravity.app，不带 CLI），因此必须自建打包。`agy-release` 输入把 manifest 锁进 `flake.lock`（与 `ait-release` 同一模式）；fetchurl 直接用 manifest 的 hex SHA-512 校验，`dontFixup` 保留二进制原样及其代码签名（构建时 `codesign --verify` 验证）。
+
+CLI 默认会在后台自更新，这在只读 Nix store 里必然失败。`shell.nix` 的 `AGY_CLI_DISABLE_AUTO_UPDATE="true"`（写入 `.zshenv`/`.zprofile`，官方文档的开关）禁用之；更新走 `nix flake update agy-release && sudo darwin-rebuild switch --flake .`。2026-11-18 已实际构建 `1.5.10` 并验证 `--version`、签名。
 
 其余命令（build / fmt / develop 等）见[附录 A](#附录-a命令速查)。
 
@@ -57,7 +73,7 @@ nix profile upgrade ait
 | 窗口规则 / 布局 / 动画 | `config/yabai/yabairc` | **rebuild**（见下方说明） |
 | Shell 别名、环境变量 | `modules/home-manager/shell.nix` | rebuild |
 | 临时环境变量（免 rebuild） | `~/.custom-env/*.env` | 新开 shell 即生效 |
-| Neovim 插件 / LSP | `modules/home-manager/editor/nvim.nix` | rebuild |
+| Neovim 插件 / LSP / 快捷键（`Space a o` 切换右侧 OMP 终端） | `modules/home-manager/editor/nvim.nix` | rebuild 后重启 Neovim |
 | kitty 外观与行为 | `modules/home-manager/terminal.nix` | rebuild |
 | git 身份、tmux、fzf | `modules/home-manager/development.nix` | rebuild |
 | npm 全局 CLI | `development.nix` 顶部的 `npmGlobalPackages` | rebuild |
@@ -68,6 +84,8 @@ nix profile upgrade ait
 | 自定义打包 | `packages/`（现有示例：`wwan-manager.nix`） | rebuild |
 
 > **为什么改 yabairc/skhdrc 也要 rebuild**：这两个文件在构建时被 `builtins.readFile` 嵌入 launchd 服务定义，并非运行时读取。`wm-reload` 只重启服务，不会加载未 rebuild 的改动。
+
+Neovim 的 `~/.config/nvim/lua/config/keymaps.lua` 由 Nix 生成并链接到只读的 `/nix/store`；不要直接编辑或强制写入。快捷键应修改 `modules/home-manager/editor/nvim.nix` 中对应的 `.text` 区块，再 rebuild。
 
 ## 3. 心智模型
 
@@ -316,7 +334,7 @@ Flake 输入：`nixpkgs`（unstable）、`nix-darwin`、`home-manager`、[`ashpi
 - **Shell**：zsh（vi 模式、自动建议、语法高亮）+ Starship 双行提示符 + direnv/nix-direnv + fzf（fd 后端、bat/tree 预览）
 - **编辑器**：Neovim = [LazyVim](https://www.lazyvim.org/) + extras（TypeScript / Python / Nix / JSON / Rust），Catppuccin 透明背景，leader 为 `Space`；另有 VS Code（cask，见 §4.14）、vim
 - **语言**：Rust（自制工具链 + rust-analyzer）、Go、Node.js 22（+ pnpm，全局目录 `~/.local/share/pnpm`）、Python 3（+ uv）；嵌入式：arduino-cli、avrdude、picocom、clangd
-- **AI CLI**：claude-code、github-copilot-cli、opencode、codex（npm）、gemini（npx 别名）
+- **AI CLI**：claude-code、github-copilot-cli、opencode、omp（Oh My Pi）、codex（npm）、gemini（npx 别名）
 - **容器**：colima（Linux VM，launchd agent 自启）+ docker CLI / compose / buildx / lazydocker；无 Docker Desktop，VM 规格与运行时状态不受 Nix 管理（§4.13）
 - **Kubernetes**：kubectl / helm / k9s / kubectx；`KUBECONFIG` 串联 lab 集群与 somark-baremetal，后者经常驻 SOCKS5 隧道访问（§4.15）
 - **系统工具**：htop/btop、fastfetch、gnupg、mas、m-cli、nix-tree、nix-output-monitor、WWAN Manager（自定义打包，QDC507 拨号 GUI）

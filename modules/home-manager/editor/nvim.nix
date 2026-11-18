@@ -84,7 +84,14 @@
     '';
 
     "nvim/lua/config/keymaps.lua".text = ''
-      -- Additional keymaps (LazyVim provides sensible defaults)
+      vim.keymap.set("n", "<leader>ao", function()
+        Snacks.terminal.toggle("omp", {
+          win = {
+            position = "right",
+            width = 0.4,
+          },
+        })
+      end, { desc = "Toggle Oh My Pi" })
     '';
 
     "nvim/lua/config/autocmds.lua".text = ''

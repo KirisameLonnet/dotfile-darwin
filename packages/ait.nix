@@ -10,13 +10,13 @@ let
     (asset: builtins.match "Ait(-[^/\\\\]+)?-macos-arm64\\.zip" asset.name != null)
     release.assets;
   asset =
-    if release.draft || release.tag_name != "nightly" then
-      throw "Ait: expected the published nightly release"
+    if release.draft || release.prerelease then
+      throw "Ait: expected a published stable release"
     else if builtins.length candidates != 1 then
       throw "Ait: expected exactly one macOS arm64 ZIP"
     else
       builtins.head candidates;
-  url = "https://github.com/ait-app/ait/releases/download/nightly/${asset.name}";
+  url = "https://github.com/ait-app/ait/releases/download/${release.tag_name}/${asset.name}";
   digest = asset.digest or "";
 in
 assert lib.assertMsg (asset.browser_download_url == url) "Ait: unexpected upstream asset URL";
@@ -25,7 +25,7 @@ assert lib.assertMsg (builtins.match "sha256:[0-9a-f]{64}" digest != null)
 stdenvNoCC.mkDerivation {
   pname = "ait";
   # Build identity only: app versions may repeat, decrease, or change format.
-  version = "nightly-${toString asset.id}";
+  version = "release-${toString asset.id}";
 
   src = fetchurl {
     inherit url;
@@ -47,7 +47,7 @@ stdenvNoCC.mkDerivation {
   '';
 
   meta = {
-    description = "Ait desktop nightly";
+    description = "Ait desktop";
     homepage = "https://github.com/ait-app/ait";
     platforms = [ "aarch64-darwin" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
