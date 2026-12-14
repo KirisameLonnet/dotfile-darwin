@@ -3,7 +3,7 @@
     "agy-release": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-z18fSylUW6+rzxjD9+WEF/nBgbExz8lDJoi+utD0GX4=",
+        "narHash": "sha256-hBnXzTxe6jdTWKPLnBLMEUviG23i5k9LGDTFiq0Fcgg=",
         "type": "file",
         "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/darwin_arm64.json"
       },
@@ -15,7 +15,7 @@
     "ait-release": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-ZTptmhHbjpylqHltQIjxrMJGJpgA3bt8uYWFisUjBF8=",
+        "narHash": "sha256-w3ePbj/0YPLNzP3KPo5eAKOyFPW3grHcJ/YpYcN4550=",
         "type": "file",
         "url": "https://api.github.com/repos/ait-app/ait/releases/latest"
       },
@@ -24,43 +24,16 @@
         "url": "https://api.github.com/repos/ait-app/ait/releases/latest"
       }
     },
-    "ashpipe": {
-      "inputs": {
-        "flake-utils": "flake-utils",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
+    "ashpipe-release": {
+      "flake": false,
       "locked": {
-        "lastModified": 1783903640,
-        "narHash": "sha256-SxGUmB77PLgO/jJO4RDUDeL2w5Pz5D8NGdxdOuyXwII=",
-        "owner": "KirisameLonnet",
-        "repo": "ashpipe",
-        "rev": "45101951f039dfcb642eee43c6a0053087649c32",
-        "type": "github"
+        "narHash": "sha256-mR0voI6NIknCDZlJQF6fDtIbqccPvyFgUuLp4mASy4s=",
+        "type": "file",
+        "url": "https://api.github.com/repos/KirisameLonnet/ashpipe/releases/latest"
       },
       "original": {
-        "owner": "KirisameLonnet",
-        "repo": "ashpipe",
-        "type": "github"
-      }
-    },
-    "flake-utils": {
-      "inputs": {
-        "systems": "systems"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
+        "type": "file",
+        "url": "https://api.github.com/repos/KirisameLonnet/ashpipe/releases/latest"
       }
     },
     "home-manager": {
@@ -70,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794963576,
-        "narHash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8=",
+        "lastModified": 1797138132,
+        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
+        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
         "type": "github"
       },
       "original": {
@@ -90,11 +63,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793418699,
-        "narHash": "sha256-+RpTlcdh9KqZ+ZiLkNSTvibQWm935EcIdBzRPCTFsrQ=",
+        "lastModified": 1797128794,
+        "narHash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "ff0e21a414d4547183396da1b44a66f2577b65e9",
+        "rev": "0f13334274c6c670d300fbe7d1fef7d806e43465",
         "type": "github"
       },
       "original": {
@@ -105,11 +78,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794705614,
-        "narHash": "sha256-DZ5eNWHA6heAHwkMt1SBtF1p8Lfgi4ivqdqmgxUZkLs=",
+        "lastModified": 1797024251,
+        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1c872b8c508bbbfebc1b0b74777ff391ce0a574c",
+        "rev": "5845f98838c97f955775009bea141c8e442b692c",
         "type": "github"
       },
       "original": {
@@ -119,29 +92,27 @@
         "type": "github"
       }
     },
+    "omp-release": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-2SbCN79b/759jGa8Lt1eNQ549xBSbrmuKFP73LZZyWM=",
+        "type": "file",
+        "url": "https://api.github.com/repos/can1357/oh-my-pi/releases/latest"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://api.github.com/repos/can1357/oh-my-pi/releases/latest"
+      }
+    },
     "root": {
       "inputs": {
         "agy-release": "agy-release",
         "ait-release": "ait-release",
-        "ashpipe": "ashpipe",
+        "ashpipe-release": "ashpipe-release",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
-        "nixpkgs": "nixpkgs"
-      }
-    },
-    "systems": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
+        "nixpkgs": "nixpkgs",
+        "omp-release": "omp-release"
       }
     }
   },

@@ -156,7 +156,7 @@ PATH 顺序保证 **Nix 优先于 Homebrew**；新装包默认走 Nix，除非�
       # 与不带 overlay 的 stock nixpkgs 对比，相同即说明这条 override 已经是死代码
       ```
 
-    - **overlay 的实现放在模块层，flake 只负责接线**。当前 `modules/darwin/documentation-overlay.nix` 将 Home Manager 手册中残留的 nixpkgs store 路径声明替换为锁定 revision 的 GitHub 链接，解决 `options.json` 丢失字符串上下文的警告，并保留手册。由 `flake.nix` 的唯一一次 `import nixpkgs` 加载；不要再通过 `nixpkgs.overlays` 触发第二份包集。ashpipe 的局部 `overrideAttrs` 则在 `packages.nix` 中将 `src = ./.` 换成已锁定 input 的 `outPath`，避免重复复制源码。
+    - **overlay 的实现放在模块层，flake 只负责接线**。当前 `modules/darwin/documentation-overlay.nix` 将 Home Manager 手册中残留的 nixpkgs store 路径声明替换为锁定 revision 的 GitHub 链接，解决 `options.json` 丢失字符串上下文的警告，并保留手册。由 `flake.nix` 的唯一一次 `import nixpkgs` 加载；不要再通过 `nixpkgs.overlays` 触发第二份包集。ashpipe、omp、ait、agy 均使用上游预编译二进制（`packages/*.nix` + `*-release` flake input），`nix flake update <name>-release` 即可升级，避免本地编译。
 12. **`nixpkgs.pkgs` 而不是 `nixpkgs.config` + `nixpkgs.overlays`**（`flake.nix`）—— 后者会让 nix-darwin 自己再 `import nixpkgs` 一次，加上 `let` 里给 formatter/devShell 用的那份，整个 nixpkgs 被求值两遍。改成把已经实例化好的 `pkgs` 传进去，全仓库只剩一份，home-manager 再靠 `useGlobalPkgs` 复用。注意：设了 `nixpkgs.pkgs` 之后 `nixpkgs.config` 会被忽略，`allowUnfree` 要写在 `import nixpkgs` 那里。
 13. **Docker：Nix 只管"服务跑不跑"，colima 自己管"VM 长什么样"**（`home-manager/development.nix`）—— 刻意的半托管。
     - **没有 Docker Desktop**。daemon 跑在 `colima` 拉起的 Linux 虚拟机里，Nix 装的是 `colima` + `docker-client`（纯客户端）+ compose/buildx；
@@ -250,7 +250,7 @@ PATH 顺序保证 **Nix 优先于 Homebrew**；新装包默认走 Nix，除非�
 | 开发 shell（nil、nixfmt、nix-tree） | `nix develop` |
 | 窗口管理服务状态 / 重启 | `wm-status` / `wm-reload` |
 
-Flake 输入：`nixpkgs`（unstable）、`nix-darwin`、`home-manager`、[`ashpipe`](https://github.com/KirisameLonnet/ashpipe)。
+Flake 输入：`nixpkgs`（unstable）、`nix-darwin`、`home-manager`、以及 `ait-release` / `agy-release` / `omp-release` / [`ashpipe-release`](https://github.com/KirisameLonnet/ashpipe)（上游 release 元数据，非 flake）。
 
 ## 附录 B：快捷键（yabai + skhd）
 
@@ -333,7 +333,7 @@ Flake 输入：`nixpkgs`（unstable）、`nix-darwin`、`home-manager`、[`ashpi
 - **终端**：kitty（JetBrainsMono Nerd Font 14pt，Catppuccin Mocha，80% 不透明 + 背景模糊）、tmux（前缀 `Ctrl+A`）、zellij
 - **Shell**：zsh（vi 模式、自动建议、语法高亮）+ Starship 双行提示符 + direnv/nix-direnv + fzf（fd 后端、bat/tree 预览）
 - **编辑器**：Neovim = [LazyVim](https://www.lazyvim.org/) + extras（TypeScript / Python / Nix / JSON / Rust），Catppuccin 透明背景，leader 为 `Space`；另有 VS Code（cask，见 §4.14）、vim
-- **语言**：Rust（自制工具链 + rust-analyzer）、Go、Node.js 22（+ pnpm，全局目录 `~/.local/share/pnpm`）、Python 3（+ uv）；嵌入式：arduino-cli、avrdude、picocom、clangd
+- **语言**：Rust（自制工具链 + rust-analyzer）、Go、Node.js 22（+ pnpm，全局目录 `~/.local/share/npm`）、Python 3（+ uv）；嵌入式：arduino-cli、avrdude、picocom、clangd、ispc（Neovim 内 tree-sitter 高亮：`editor/nvim.nix` 注册 `ispc` filetype 并装解析器，Neovim 核心本身不认识 `.ispc` 后缀）
 - **AI CLI**：claude-code、github-copilot-cli、opencode、omp（Oh My Pi）、codex（npm）、gemini（npx 别名）
 - **容器**：colima（Linux VM，launchd agent 自启）+ docker CLI / compose / buildx / lazydocker；无 Docker Desktop，VM 规格与运行时状态不受 Nix 管理（§4.13）
 - **Kubernetes**：kubectl / helm / k9s / kubectx；`KUBECONFIG` 串联 lab 集群与 somark-baremetal，后者经常驻 SOCKS5 隧道访问（§4.15）

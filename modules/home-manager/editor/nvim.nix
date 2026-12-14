@@ -32,6 +32,10 @@
 
   xdg.configFile = {
     "nvim/init.lua".text = ''
+      vim.g.loaded_node_provider = 0
+      vim.g.loaded_perl_provider = 0
+      vim.g.loaded_ruby_provider = 0
+      vim.g.loaded_python3_provider = 0
       require("config.lazy")
     '';
 
@@ -93,9 +97,12 @@
         })
       end, { desc = "Toggle Oh My Pi" })
     '';
-
     "nvim/lua/config/autocmds.lua".text = ''
       -- Additional autocmds (LazyVim provides sensible defaults)
+
+      -- Neovim core has no filetype rule for ISPC; register it so the
+      -- tree-sitter ispc parser (installed via plugins/ispc.lua) attaches.
+      vim.filetype.add({ extension = { ispc = "ispc" } })
     '';
 
     "nvim/lua/plugins/colorscheme.lua".text = ''
@@ -137,6 +144,27 @@
               rust_analyzer = { mason = false },
             },
           },
+        },
+      }
+    '';
+
+    "nvim/lua/plugins/ispc.lua".text = ''
+      return {
+        {
+          "nvim-treesitter/nvim-treesitter",
+          opts = { ensure_installed = { "ispc" } },
+        },
+      }
+    '';
+
+    "nvim/lua/plugins/omp.lua".text = ''
+      return {
+        {
+          "rauls-kjarners/omp.nvim",
+          event = "VeryLazy",
+          config = function()
+            require("omp").setup()
+          end,
         },
       }
     '';

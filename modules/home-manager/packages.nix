@@ -17,9 +17,8 @@
     # Essential utilities
     unzip              # ZIP extractor
     p7zip              # 7-Zip archiver
-    # Reuse the locked flake source instead of copying upstream's `src = ./.`.
-    (inputs.ashpipe.packages.${system}.default.overrideAttrs {
-      src = inputs.ashpipe.outPath;
-    })
+    (pkgs.callPackage ../../packages/ashpipe.nix {
+      release = builtins.fromJSON (builtins.readFile inputs.ashpipe-release.outPath);
+    }) # ashpipe: 上游预编译二进制，避免本地编译
   ];
 }
