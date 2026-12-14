@@ -31,14 +31,9 @@
 
     # CLI tools following FelixKratz's setup (macOS-specific or enhanced versions)
     brews = [
-      # Core UI Components - FelixKratz ecosystem
-      # Audio & Media - macOS integration tools
-      "switchaudio-osx" # Audio device switching
-      "nowplaying-cli" # Media information
-      # Note: network formulae (ifstat, ...) are declared in ./network.nix
+      # Note: network formulae are declared in ./network.nix
 
       # Terminal & Development Tools
-      "lua" # For SbarLua configuration
       "lua-language-server" # LSP for Lua development
 
       # Additional Development Tools
@@ -78,7 +73,6 @@
       "visual-studio-code"
 
       # System Integration Applications
-      "marta" # File manager replacement options
       {
         name = "macfuse"; # FUSE kernel extension used by Nix sshfs
         greedy = true; # Keep the kernel extension and user-space library current
@@ -111,13 +105,11 @@
       # granted macOS permissions) were kept rather than reinstalled.
       "android-studio" # Android IDE
       "chatgpt" # OpenAI desktop client
-      "figma" # Design tool
       "jordanbaird-ice" # Ice — menu bar manager
       "monitorcontrol" # External display brightness/volume control
       "moonlight" # Game streaming client
       "motrix" # Download manager
       "obs" # Screen recording and streaming
-      "playcover-community" # Run iOS apps on Apple silicon
       "tencent-lemon" # System cleanup utility
       "tencent-meeting" # Video conferencing
       "vlc" # Default media player (see ../home-manager/default-apps.nix)

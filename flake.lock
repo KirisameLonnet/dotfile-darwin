@@ -15,7 +15,7 @@
     "ait-release": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-w3ePbj/0YPLNzP3KPo5eAKOyFPW3grHcJ/YpYcN4550=",
+        "narHash": "sha256-5mVsuvNvgFfdxEcbT95G0Pqb0BSTcg4Nxf9v5VTu30U=",
         "type": "file",
         "url": "https://api.github.com/repos/ait-app/ait/releases/latest"
       },
@@ -27,7 +27,7 @@
     "ashpipe-release": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-mR0voI6NIknCDZlJQF6fDtIbqccPvyFgUuLp4mASy4s=",
+        "narHash": "sha256-J0K5SGCFAxRGj80YUuLJ6QmTVwdBIvxtjPg9lQZtmEc=",
         "type": "file",
         "url": "https://api.github.com/repos/KirisameLonnet/ashpipe/releases/latest"
       },
@@ -95,7 +95,7 @@
     "omp-release": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-2SbCN79b/759jGa8Lt1eNQ549xBSbrmuKFP73LZZyWM=",
+        "narHash": "sha256-2y0zl5vow96a9fEz3UkpfNqtj9dndNJ92nOFK/dIlJs=",
         "type": "file",
         "url": "https://api.github.com/repos/can1357/oh-my-pi/releases/latest"
       },

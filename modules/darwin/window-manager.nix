@@ -49,13 +49,13 @@
     };
   };
 
-  launchd.user.agents."org.nixos.yabai".serviceConfig = {
+  launchd.user.agents.yabai.serviceConfig = {
     Nice = -20;
     ProcessType = "Interactive";
     LowPriorityIO = false;
   };
 
-  launchd.user.agents."org.nixos.skhd".serviceConfig = {
+  launchd.user.agents.skhd.serviceConfig = {
     Nice = -20;
     ProcessType = "Interactive";
   };

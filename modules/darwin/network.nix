@@ -8,7 +8,6 @@
 {
   homebrew = {
     brews = [
-      "ifstat" # Network interface throughput statistics
     ];
 
     casks = [

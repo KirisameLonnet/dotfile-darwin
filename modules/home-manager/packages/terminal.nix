@@ -26,14 +26,8 @@
 
     # ===== DATA PROCESSING =====
     jq # JSON processor
-    yq # YAML processor
 
     # ===== MODERN UNIX ALTERNATIVES =====
-    choose # Human-friendly cut
-    sd # sed alternative
-    procs # ps alternative
-    dust # du alternative
-    hyperfine # Benchmarking tool
   ];
 
   programs.nnn = {

@@ -15,11 +15,9 @@
     # Core archive tools moved to main packages.nix
 
     # ===== SYSTEM MONITORING =====
-    htop                # Interactive process viewer
     btop                # Modern process viewer
     
     # Nix specific tools
-    nix-output-monitor  # For better nix build logs
     
     # Other
     fastfetch           # System information tool (modern neofetch replacement)
@@ -29,11 +27,8 @@
     gnupg              # GPG encryption
 
     # ===== NIX TOOLS =====
-    nix-tree           # Dependency visualization
 
     # ===== MACOS SPECIFIC =====
-    mas                # Mac App Store CLI
-    m-cli              # macOS management CLI
     # Note: wwan-manager (cellular/PPP GUI) lives in ./network.nix
 ];
 }

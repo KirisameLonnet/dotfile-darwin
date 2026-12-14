@@ -77,13 +77,11 @@ in
     arduino-cli # Arduino board manager, compiler frontend, and uploader
     arduino-language-server # Arduino-aware language server for Vim and VS Code
     avrdude # AVR programmer and uploader
-    picocom # Serial terminal
     clang-tools # clangd backend used for C/C++ completion
 
     # ===== CODE QUALITY =====
     nil                # Nix language server
     nixpkgs-fmt        # Nix formatter
-    tokei              # Code statistics
 
     # ===== TEXT EDITORS =====
     # neovim is configured via programs.neovim in ../editor/nvim.nix
@@ -92,15 +90,11 @@ in
     # 与只读的 /nix/store 正面冲突。理由见 README §4.14。
 
     # ===== DATABASE TOOLS =====
-    sqlite             # SQLite database
 
     # ===== KUBERNETES =====
     # 实验室 GPU 集群（五节点 k3s v1.36）的日常操作，见 myNetworkDocs/k3s-user-guide.md
     kubectl            # Kubernetes CLI
-    kubernetes-helm    # Helm chart 包管理
     k9s                # 终端 UI，比 kubectl get 循环好用
-    kubectx            # 快速切换 context / namespace（含 kubens）
-    stern              # 跨多个 Pod 同时跟日志
 
     # ===== CONTAINERS =====
     # 没有 Docker Desktop：daemon 跑在 colima 拉起的 Linux 虚拟机里。
@@ -110,7 +104,6 @@ in
     docker-client      # docker CLI（仅客户端，不含 daemon）
     docker-compose     # compose v2
     docker-buildx      # buildx
-    lazydocker         # 终端 UI，比 docker ps 循环好用
 
     # ===== CONFIG MANAGEMENT =====
     # nixpkgs 的 ansible 就是 ansible-core（不含社区 collections，需要时用
